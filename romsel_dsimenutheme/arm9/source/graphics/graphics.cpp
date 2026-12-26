@@ -1545,6 +1545,11 @@ void loadBootstrapScreenshot(FILE *file, const bool bufferOnly) {
 
 static std::string loadedDate;
 
+bool clockShowsSeconds() {
+	const std::string &format = ms().show12hrClock ? STR_TIME_FORMAT_12 : STR_TIME_FORMAT_24;
+	return format.find("%S") != std::string::npos;
+}
+
 ITCM_CODE void drawCurrentDate() {
 	// Load date
 	std::string currentDate = getDate();
@@ -1553,7 +1558,7 @@ ITCM_CODE void drawCurrentDate() {
 
 	loadedDate = currentDate;
 
-	ms().macroMode ? tex().drawDateTimeMacro(loadedDate.c_str(), tc().dateRenderX(), tc().dateRenderY(), true) : tex().drawDateTime(loadedDate.c_str(), tc().dateRenderX(), tc().dateRenderY(), true);
+	ms().macroMode ? tex().drawDateTimeMacro(loadedDate.c_str(), tc().dateRenderX(), (clockShowsSeconds() ? tc().timeRenderY() : tc().dateRenderY()), true) : tex().drawDateTime(loadedDate.c_str(), tc().dateRenderX(), (clockShowsSeconds() ? tc().timeRenderY() : tc().dateRenderY()), true);
 
 	reloadDate = false;
 }
@@ -1566,13 +1571,15 @@ ITCM_CODE void drawCurrentTime() {
 	if (currentTime[0] == ' ')
 		currentTime[0] = '0';
 	currentTime[2] = showColon ? ':' : ' ';
+	if (clockShowsSeconds() && currentTime.size() > 5)
+		currentTime[5] = currentTime[2];
 
 	if (currentTime == loadedTime && !reloadTime)
 		return;
 
 	loadedTime = currentTime;
 
-	ms().macroMode ? tex().drawDateTimeMacro(currentTime.c_str(), tc().timeRenderX(), tc().timeRenderY(), false) : tex().drawDateTime(currentTime.c_str(), tc().timeRenderX(), tc().timeRenderY(), false);
+	ms().macroMode ? tex().drawDateTimeMacro(currentTime.c_str(), tc().timeRenderX(), (clockShowsSeconds() ? tc().dateRenderY() : tc().timeRenderY()), false) : tex().drawDateTime(currentTime.c_str(), tc().timeRenderX(), (clockShowsSeconds() ? tc().dateRenderY() : tc().timeRenderY()), false);
 
 	reloadTime = false;
 }

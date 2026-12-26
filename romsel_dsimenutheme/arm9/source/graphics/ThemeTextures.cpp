@@ -983,6 +983,14 @@ void ThemeTextures::loadBoxArtToMem(const char *filename, int num) {
 	fclose(file);
 }
 
+static int boxArtTop(int height) {
+	extern bool clockShowsSeconds();
+	int y = (SCREEN_HEIGHT - height) / 2;
+	if (ms().theme == TWLSettings::ETheme3DS && !ms().macroMode && clockShowsSeconds())
+		y = std::max(0, std::min(y, 134 - height));
+	return y;
+}
+
 bool ThemeTextures::drawBoxArt(const char *filename, bool inMem) {
 	if (inMem ? !boxArtFound[CURPOS] : access(filename, F_OK) != 0) return false;
 
@@ -1017,7 +1025,7 @@ bool ThemeTextures::drawBoxArt(const char *filename, bool inMem) {
 	u16* bmpImageBuffer2 = boxArtColorDeband ? new u16[256 * 192] : NULL;
 
 	imageXpos = (256-boxArtWidth)/2;
-	imageYpos = (192-boxArtHeight)/2;
+	imageYpos = boxArtTop(boxArtHeight);
 
 	int photoXstart = imageXpos;
 	int photoXend = imageXpos+boxArtWidth;
@@ -1129,7 +1137,7 @@ bool ThemeTextures::drawBoxArt(const char *filename, bool inMem) {
 void ThemeTextures::drawOverBoxArt(uint photoWidth, uint photoHeight) {
 	if (boxArtWidth == 0 || boxArtHeight == 0) return;
 	uint boxArtX = (SCREEN_WIDTH - boxArtWidth) / 2;
-	uint boxArtY = (SCREEN_HEIGHT - boxArtHeight) / 2;
+	uint boxArtY = boxArtTop(boxArtHeight);
 
 	beginBgSubModify();
 	if (!ms().showPhoto || !tc().renderPhoto() || boxArtWidth > MAX_PHOTO_WIDTH || boxArtHeight > MAX_PHOTO_HEIGHT) {
